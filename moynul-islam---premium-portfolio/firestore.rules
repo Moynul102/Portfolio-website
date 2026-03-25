@@ -1,0 +1,73 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: settings
+    // Document ID: portfolio
+    // Fields:
+    //   - hero: object (required)
+    //   - about: object (required)
+    //   - services: list (required)
+    //   - skills: list (required)
+    //   - experience: object (required)
+    //   - projects: list (required)
+    //   - contact: object (required)
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin' ||
+          (request.auth.token.email == "moynulislam0128@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidPortfolio(data) {
+      return data.keys().hasAll(['hero', 'about', 'services', 'skills', 'experience', 'projects', 'contact']) &&
+             data.hero is map && data.about is map && data.services is list &&
+             data.skills is list && data.experience is map && data.projects is list &&
+             data.contact is map;
+    }
+
+    function isValidReview(data) {
+      return data.keys().hasAll(['name', 'email', 'rating', 'comment', 'createdAt']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             data.email is string && isValidEmail(data.email) &&
+             data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+             data.comment is string && data.comment.size() > 0 && data.comment.size() < 1000 &&
+             data.createdAt is timestamp;
+    }
+
+    // Rules for settings collection
+    match /settings/portfolio {
+      allow read: if true; // Publicly readable
+      allow write: if isAdmin() && isValidPortfolio(request.resource.data);
+    }
+
+    // Rules for reviews collection
+    match /reviews/{reviewId} {
+      allow read: if true; // Publicly readable
+      allow create: if isValidReview(request.resource.data);
+      allow update, delete: if isAdmin();
+    }
+
+    // Rules for messages collection
+    match /messages/{messageId} {
+      allow create: if true; // Anyone can send a message
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Rules for users collection (for RBAC)
+    match /users/{userId} {
+      allow read: if isAuthenticated() && request.auth.uid == userId;
+      allow write: if isAdmin();
+    }
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "entities": {
+    "PortfolioData": {
+      "title": "PortfolioData",
+      "description": "The main data structure for the portfolio website.",
+      "type": "object",
+      "properties": {
+        "hero": {
+          "type": "object",
+          "properties": {
+            "headline": { "type": "string" },
+            "subheadline": { "type": "string" }
+          },
+          "required": ["headline", "subheadline"]
+        },
+        "about": {
+          "type": "object",
+          "properties": {
+            "content": { "type": "string" },
+            "focusPoints": { "type": "array", "items": { "type": "string" } }
+          },
+          "required": ["content", "focusPoints"]
+        },
+        "services": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "description": { "type": "string" },
+              "icon": { "type": "string" },
+              "color": { "type": "string" }
+            },
+            "required": ["title", "description", "icon", "color"]
+          }
+        },
+        "skills": { "type": "array", "items": { "type": "string" } },
+        "experience": {
+          "type": "object",
+          "properties": {
+            "years": { "type": "string" },
+            "clients": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "name": { "type": "string" },
+                  "url": { "type": "string" }
+                },
+                "required": ["name", "url"]
+              }
+            }
+          },
+          "required": ["years", "clients"]
+        },
+        "projects": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string" },
+              "category": { "type": "string" },
+              "image": { "type": "string" },
+              "link": { "type": "string" }
+            },
+            "required": ["title", "category", "image", "link"]
+          }
+        },
+        "contact": {
+          "type": "object",
+          "properties": {
+            "email": { "type": "string" },
+            "whatsapp": { "type": "string" },
+            "facebook": { "type": "string" },
+            "instagram": { "type": "string" },
+            "linkedin": { "type": "string" }
+          },
+          "required": ["email", "whatsapp", "facebook", "instagram", "linkedin"]
+        }
+      },
+      "required": ["hero", "about", "services", "skills", "experience", "projects", "contact"]
+    },
+    "Review": {
+      "title": "Review",
+      "description": "A client review and rating.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "The name of the reviewer." },
+        "email": { "type": "string", "format": "email", "description": "The email of the reviewer." },
+        "rating": { "type": "integer", "description": "The star rating (1-5)." },
+        "comment": { "type": "string", "description": "The review comment." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "The timestamp of the review." }
+      },
+      "required": ["name", "email", "rating", "comment", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/settings/portfolio": {
+      "schema": "PortfolioData",
+      "description": "The global settings for the portfolio."
+    },
+    "/reviews": {
+      "schema": "Review",
+      "description": "A collection of client reviews."
+    }
+  }
+}
